@@ -31,21 +31,16 @@ FileSame/
   ui/drop.py           WM_DROPFILES 拖拽（纯 ctypes，无第三方库）
   filesame.bat         双击 / 拖拽用的启动壳
   filesame.ico         窗口与任务栏图标
+  build.bat            打包：PyInstaller onedir
+  filesame.spec        PyInstaller 配置（文件夹形式，窗口无黑框）
   tools/selfshot.py    开发用截图脚本：python tools/selfshot.py A B out.png [100] [help]
 ```
 
-## 打包（按你的要求没做，留给自己）
+## 打包（文件夹形式）
 
-建议出两个：一个 `--console` 给 `--cli`，一个 `--noconsole` 给窗口。`--noconsole` 时 `sys.stdout` 是 None，代码里已经全部避开直接 print。
+产物默认输出到 `E:\WorkData\DevRelease\FileSame\`（工作区外，避免继承 Low 完整性标签导致双击弹「无法验证发布者」，见 `ISSUES.md` I-002）。只做 onedir（不追求单文件）：启动更快，整个目录拷走即可用。双击 `build.bat`，或指定输出目录：
 
-```
-pyinstaller --noconsole --name FileSame main.py
-pyinstaller --console --name FileSameCLI main.py
-```
+    python -m PyInstaller --noconfirm --clean --distpath E:\WorkData\DevRelease filesame.spec
 
-## 已知限制
-
-- 拖拽是拿 ctypes 挂 `WM_DROPFILES`，在 Tk 上属非常规做法；打包后若失效，界面会提示，直接用「浏览」或「发送到」
-- 被其他程序独占锁定的文件报「无法比较」，不做绕过
-- 真按字节读，4 GB 级文件在 SSD 上十几秒，机械盘 / 网络盘更慢
-- 只比文件，不比文件夹
+- exe 是 windowed，双击不闪黑框；带 `--cli` 跑时会 `AttachConsole` 挂回父控制台，输出与退出码（0 一致 / 1 不一致 / 2 无法比较）照常可用。
+- `filesame.ico` 由 spec 的 `datas` 打进 `_internal`，窗口与任务栏图标不变。

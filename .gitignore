@@ -3,4 +3,4 @@ __pycache__/
 debug.log
 dist/
 build/
-*.spec
+_tmp/

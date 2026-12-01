@@ -32,6 +32,8 @@ _WARN_BG = "#fdf4e3"
 _VERSION = "1.0.0"
 
 _ICON = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "filesame.ico")
+if not os.path.isfile(_ICON) and getattr(sys, "_MEIPASS", None):  # 打包后图标在 _MEIPASS 根
+    _ICON = os.path.join(sys._MEIPASS, "filesame.ico")
 
 _F = "Microsoft YaHei UI"
 _MONO = "Consolas"

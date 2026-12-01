@@ -32,6 +32,23 @@ def _utf8_console() -> None:
             pass
 
 
+def _attach_console() -> None:
+    """windowed 打包后 sys.stdout 是 None；--cli 时挂到父控制台，脚本才能真正拿到输出。"""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+
+        if not ctypes.windll.kernel32.AttachConsole(-1):  # ATTACH_PARENT_PROCESS
+            return
+        for name in ("stdout", "stderr"):
+            if getattr(sys, name) is None:
+                setattr(sys, name, open("CONOUT$", "w", encoding="utf-8", errors="replace", buffering=1))
+        _utf8_console()
+    except Exception:
+        pass
+
+
 def _text(res) -> str:
     if res.verdict == "error":
         return f"无法比较：{res.error}"
@@ -80,6 +97,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     if args.cli:
+        _attach_console()
         if not args.a or not args.b:
             ap.error("--cli 需要两个文件路径")
         res = compare(args.a, args.b)
