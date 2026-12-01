@@ -36,11 +36,3 @@ FileSame/
   tools/selfshot.py    开发用截图脚本：python tools/selfshot.py A B out.png [100] [help]
 ```
 
-## 打包（文件夹形式）
-
-产物默认输出到 `E:\WorkData\DevRelease\FileSame\`（工作区外，避免继承 Low 完整性标签导致双击弹「无法验证发布者」，见 `ISSUES.md` I-002）。只做 onedir（不追求单文件）：启动更快，整个目录拷走即可用。双击 `build.bat`，或指定输出目录：
-
-    python -m PyInstaller --noconfirm --clean --distpath E:\WorkData\DevRelease filesame.spec
-
-- exe 是 windowed，双击不闪黑框；带 `--cli` 跑时会 `AttachConsole` 挂回父控制台，输出与退出码（0 一致 / 1 不一致 / 2 无法比较）照常可用。
-- `filesame.ico` 由 spec 的 `datas` 打进 `_internal`，窗口与任务栏图标不变。
